@@ -1,0 +1,8 @@
+apple	fruit	True
+salmon	fish	True
+guitar	instrument	True
+car	transport	True
+car	acid	False
+dog	cabin	False
+apple	caterpillar	False
+guitar	ceiling	False

@@ -1,0 +1,19 @@
+target/
+out/
+output/
+*.class
+.idea/
+*.iml
+.vscode/
+.DS_Store
+__pycache__/
+.venv/
+
+# Corpus files are far too big for Git
+biarcs*.gz
+
+# Never commit AWS credentials
+.env
+.aws/
+credentials
+*.pem

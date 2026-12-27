@@ -1,0 +1,20 @@
+fruit	appl	X vprep as vpobj Y	40
+appl	fruit	X ^pobj as ^prep Y	40
+appl	fruit	X ^conj Y	18
+appl	fruit	X ^nsubj Y	25
+fruit	appl	X vnsubj Y	25
+salmon	fish	X ^pobj as ^prep Y	31
+salmon	fish	X ^nsubj Y	12
+salmon	fish	X ^conj Y	44
+fish	salmon	X vprep as vpobj Y	31
+guitar	instrument	X ^pobj as ^prep Y	16
+instrument	guitar	X vprep as vpobj Y	16
+car	transport	X ^pobj of ^prep Y	22
+car	transport	X ^nsubj Y	3
+car	acid	X ^dobj us vprep with vpobj Y	2
+dog	cabin	X ^pobj in ^prep Y	5
+dog	cabin	X ^nsubj left vdobj Y	4
+appl	caterpillar	X ^conj Y	2
+caterpillar	appl	X ^nsubj eat vdobj Y	9
+dog	anim	X ^pobj as ^prep Y	112
+wheel	car	X vprep of vpobj Y	70

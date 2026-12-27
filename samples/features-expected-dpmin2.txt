@@ -1,0 +1,4 @@
+appl	fruit	X ^pobj as ^prep Y	40
+dog	anim	X ^pobj as ^prep Y	112
+anim	dog	X vprep as vpobj Y	112
+fruit	appl	X vprep as vpobj Y	40
