@@ -1,61 +1,55 @@
-<div dir="rtl">
+# Assignment 3: Hypernym Detection
 
-# מטלה 3: Hypernym Detection
+The system learns to detect noun pairs where the second word is a hypernym of the first (for example dog and animal), based on the dependency paths that connect them. Due January 14.
 
-המערכת לומדת לזהות זוגות מילים שבהם המילה השנייה היא hypernym של הראשונה (למשל dog ו-animal), לפי המסלולים ביניהן בעצי תלויות. להגשה עד 14/1.
+## Who does what
 
-## מי עושה מה
-
-| שותף | קבצים | משימות |
+| Partner | Files | Work |
 | --- | --- | --- |
-| **א** | `parta/` | קריאת Biarcs, חילוץ מסלולים, Job 1 |
-| **ב** | `partb/`, `classifier/` | הכנת הזוגות המתויגים, Job 2, תוכנית ראשית, מסווג וניתוח שגיאות |
-| **שניכם** | `common/`, `samples/`, `docs/` | משנים את `common/` רק בהסכמה |
+| **A** | `parta/` | Biarcs parsing, path extraction, Job 1 |
+| **B** | `partb/`, `classifier/` | Labeled pairs, Job 2, main program, classifier, error analysis |
+| **Both** | `common/`, `samples/`, `docs/` | Change `common/` only after you both agree |
 
-כל מקום שצריך להשלים מסומן ב-`TODO` עם מספר המשימה. למציאת כולם: `grep -rn "TODO" src classifier`
+Every gap in the code is marked `TODO` with its task number. To list them all:
 
-### שותף א
+```bash
+git grep -n "TODO" -- src classifier
+```
 
-- [ ] **א1** `BiarcsLine.parse`: פירוק שורה לעץ
-- [ ] **א2** `PathExtractor.extract`: המסלול הקצר בין כל שני שמות עצם
-- [ ] **א3** `Job1` ו-`PathPairKey`: סכימה וסינון לפי DPMin
-- [ ] **א4** בדיקה מול `samples/features-expected-dpmin2.txt`
-- [ ] **א5** הרצה על 10 קבצים, בחירת DPMin והעברת הפלט לשותף ב. אחרי החיבור, ההרצה הגדולה
-- [ ] **א6** Design ו-Communication של Job 1
+### Partner A
 
-### שותף ב
+- [ ] **A1** `BiarcsLine.parse`: parse a line into a tree
+- [ ] **A2** `PathExtractor.extract`: shortest path between every two nouns
+- [ ] **A3** `Job1` and `PathPairKey`: sum the counts and filter by DPMin
+- [ ] **A4** Check the output against `samples/features-expected-dpmin2.txt`
+- [ ] **A5** Run on 10 files, choose DPMin, and hand the output to partner B. After the merge, do the large run
+- [ ] **A6** Design and Communication reports for Job 1
 
-- [ ] **ב1** `make_fake_features.py`: נתונים מלאכותיים
-- [ ] **ב2** `LabeledPairs.load`: קריאה וניקוי של `hypernym.txt`
-- [ ] **ב3** `Job2`: וקטור לכל זוג מתויג
-- [ ] **ב4** `train.py`: 10-fold עם Precision, Recall ו-F1
-- [ ] **ב5** `Main`: הפעלה ב-EMR (ההרצה המקומית כבר מחוברת)
-- [ ] **ב6** `analyze.py` ו-`docs/analysis.md`
-- [ ] **ב7** הרצת Job 2 ב-AWS על הפלט של שותף א
-- [ ] **ב8** Design ו-Communication של Job 2, ו-Results
+### Partner B
 
-במספרי ה-`TODO` שבקוד, A הוא א ו-B הוא ב. למשל, `TODO A2` הוא א2.
+- [ ] **B1** `make_fake_features.py`: fake data to work with
+- [ ] **B2** `LabeledPairs.load`: read and clean `hypernym.txt`
+- [ ] **B3** `Job2`: one vector per labeled pair
+- [ ] **B4** `train.py`: 10-fold cross validation with Precision, Recall and F1
+- [ ] **B5** `Main`: launch on EMR (running both jobs in order is already wired)
+- [ ] **B6** `analyze.py` and `docs/analysis.md`
+- [ ] **B7** Run Job 2 on AWS over partner A's output
+- [ ] **B8** Design and Communication reports for Job 2, and Results
 
-## איך החלקים מתחברים
+## How the parts connect
 
-Job 1 כותב קובץ מאפיינים, ו-Job 2 קורא אותו. הפורמט מוגדר ב-`common/FeatureRecord.java`:
-
-</div>
+Job 1 writes a features file and Job 2 reads it. The format is defined in `common/FeatureRecord.java`:
 
 ```
 word1 TAB word2 TAB path TAB count
 dog   anim   X ^pobj as ^prep Y   112
 ```
 
-<div dir="rtl">
+Partner B does not need to wait for Job 1. Use `samples/features-sample.txt` until the real output is ready.
 
-שותף ב לא צריך לחכות ל-Job 1: הוא עובד על `samples/features-sample.txt`.
+## Running
 
-## הרצה
-
-צריך Java 8 ומעלה, Maven ו-Hadoop (או EMR).
-
-</div>
+You need Java 8 or later, Maven, and Hadoop (or EMR).
 
 ```bash
 mvn package
@@ -70,12 +64,8 @@ hadoop jar target/hypernym-detection.jar job2 samples/features-sample.txt sample
 hadoop jar target/hypernym-detection.jar all samples/biarcs-mini.txt samples/hypernym-mini.txt output/all 1
 ```
 
-<div dir="rtl">
+The output folder must not exist before a run. Until the code is filled in, a run stops with a `TODO` message.
 
-תיקיית הפלט חייבת להיות חדשה בכל הרצה. עד שמשלימים את הקוד, ההרצה נעצרת עם הודעת `TODO`.
+## Git
 
-## עבודה ב-Git
-
-כל אחד עובד ב-branch משלו: `part-a` או `part-b`. ממזגים ל-`main` כשהחלק עובד על קבצי הדוגמה. לא מעלים מפתחות AWS או קבצי Biarcs.
-
-</div>
+Each partner works on his own branch, `part-a` or `part-b`. Merge into `main` once your part works on the sample files. Never commit AWS keys or Biarcs files.
