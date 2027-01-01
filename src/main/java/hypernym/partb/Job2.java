@@ -1,5 +1,10 @@
 package hypernym.partb;
 
+import hypernym.common.FeatureRecord;
+import java.io.Reader;
+import java.nio.file.Files;
+import java.nio.file.Paths;
+import java.util.Map;
 import java.io.IOException;
 import java.net.URI;
 import org.apache.hadoop.conf.Configuration;
@@ -23,33 +28,48 @@ public final class Job2 {
 
     private Job2() { }
 
-    /** Key: word1 TAB word2. Value: path=count. */
+    /** Key: word1 TAB word2 TAB label. Value: path=count. */
     public static class JoinMapper extends Mapper<LongWritable, Text, Text, Text> {
-        /** TODO B3: load LABELS_LINK with LabeledPairs.load. */
+        private Map<String, Boolean> labels;
+
+        /** Runs once before the first map call and loads the small table to memory. */
         @Override
         protected void setup(Context context) throws IOException {
-            throw new UnsupportedOperationException("TODO B3: JoinMapper.setup");
+            // Hadoop copied hypernym.txt to every machine under this name
+            try (Reader in = Files.newBufferedReader(Paths.get(LABELS_LINK))) {
+                labels = LabeledPairs.load(in);
+            }
         }
 
-        /** TODO B3: FeatureRecord.parse, and write only pairs that have a label. */
+        /** Joins one features line with its label. Pairs without a label are skipped. */
         @Override
-        protected void map(LongWritable offset, Text line, Context context)
-                throws IOException, InterruptedException {
-            throw new UnsupportedOperationException("TODO B3: JoinMapper.map");
+        protected void map(LongWritable offset, Text line, Context context) throws IOException, InterruptedException {
+            FeatureRecord record = FeatureRecord.parse(line.toString());
+            Boolean label = labels.get(LabeledPairs.key(record.word1, record.word2));
+            // most pairs in the corpus are not in hypernym.txt
+            if (label == null) {
+                return;
+            }
+            String key = record.word1 + "\t" + record.word2 + "\t" + (label ? "True" : "False");
+            context.write(new Text(key), new Text(record.path + "=" + record.count));
         }
     }
 
+
+    /** Merges all the features of one pair into one line, the vector of the pair. */
     public static class VectorReducer extends Reducer<Text, Text, NullWritable, Text> {
-        /** TODO B3: join all the features of one pair into one line, with its label. */
         @Override
-        protected void reduce(Text pair, Iterable<Text> features, Context context)
-                throws IOException, InterruptedException {
-            throw new UnsupportedOperationException("TODO B3: VectorReducer.reduce");
+        protected void reduce(Text pair, Iterable<Text> features, Context context) throws IOException, InterruptedException {
+            StringBuilder merged = new StringBuilder();
+            for (Text feature : features) {
+                merged.append("\t").append(feature);
+            }
+            // the pair already has the label in it so there is no need for a separate key
+            context.write(NullWritable.get(), new Text(pair + merged.toString()));
         }
     }
 
-    public static Job create(Configuration conf, String features, String labels, String output)
-            throws IOException {
+    public static Job create(Configuration conf, String features, String labels, String output) throws IOException {
         Job job = Job.getInstance(conf, "Job 2: feature vectors");
         job.setJarByClass(Job2.class);
         Path labelsPath = new Path(labels);
